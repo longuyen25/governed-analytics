@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: dim_user
+    description: Sign-in directory and permission scope.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments: {values: [rep, manager, executive]}
+    data_tests:
+      - always_true:
+          name: only_executives_have_no_scope
+          arguments: {rule: "(role = 'executive') = (scope_id is null)"}

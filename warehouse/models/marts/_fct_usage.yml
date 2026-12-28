@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: fct_usage
+    description: Billed text-message receipts, corrections included.
+    columns:
+      - name: rep_id
+        description: Row permissions filter on this. A missing owner would hide or expose rows.
+        data_tests: [not_null]
+      - name: manager_id
+        data_tests: [not_null]
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [usage_id]}
+      - always_true:
+          name: usage_amount_matches_its_parts
+          arguments:
+            rule: "usage_amount = round(messages * 0.02, 2)"

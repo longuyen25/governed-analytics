@@ -1,0 +1,29 @@
+version: 2
+models:
+  - name: raw_lines
+    description: Every delivered contract line, typed and flagged. Grain is one row per delivery of a line.
+    columns:
+      - name: line_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [original, amendment, reversal]}
+      - name: product_code
+        description: Tidied code. A code we do not sell must fail the build.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "source('raw', 'products')", field: product_code}
+      - name: contract_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('clean_contracts')", field: contract_id}
+      - name: reverses_line_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('raw_lines')", field: line_id}
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [line_id, delivery_number]}
+      - always_true:
+          name: raw_lines_reversals_point_at_something
+          arguments: {rule: "is_reversal = (reverses_line_id is not null)"}

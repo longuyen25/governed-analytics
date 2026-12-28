@@ -1,0 +1,260 @@
+# The one place a number is defined. The pages, the API and the assistant all read this file.
+# Nothing else in the repo contains metric SQL (tests/test_catalog.py checks that).
+#
+# time:  end    the balance in the last month of the period
+#        start  the balance in the first month of the period
+#        sum    added up across the period
+# kind:  simple       one expression over one dataset
+#        ratio        numerator / denominator, each a list of metrics to add up
+#        combination  metrics added together with a sign
+# unit:  usd | count | percent (stored as a fraction)
+
+data_through: "2025-12"
+
+dimensions:
+  month: {column: month, label: Month}
+  product: {column: product_name, label: Product}
+  segment: {column: segment, label: Segment}
+  region: {column: region, label: Region}
+  manager: {column: manager_name, label: Manager}
+  rep: {column: rep_name, label: Rep}
+  account: {column: account_name, label: Account}
+  movement: {column: movement_type, label: Movement}
+  churn_reason: {column: churn_reason, label: Recorded reason}
+  outcome: {column: outcome, label: Outcome}
+
+# Every dataset must carry rep_id and manager_id: row permissions filter on them.
+datasets:
+  mrr:
+    table: fct_mrr
+    months: ["2023-01", "2025-12"]
+    dimensions: [month, product, segment, region, manager, rep, account]
+  movements:
+    table: fct_mrr_movements
+    months: ["2023-01", "2025-12"]
+    dimensions: [month, segment, region, manager, rep, account, movement, churn_reason]
+  retention:
+    table: fct_retention
+    months: ["2024-01", "2025-12"]
+    dimensions: [month, segment, region, manager, rep, account]
+  targets:
+    table: fct_targets
+    months: ["2024-01", "2025-12"]
+    dimensions: [month, region, manager, rep]
+  usage:
+    table: fct_usage
+    months: ["2023-01", "2025-12"]
+    dimensions: [month, segment, region, manager, rep, account]
+  renewals:
+    table: fct_renewals
+    months: ["2023-07", "2027-12"]
+    dimensions: [month, segment, region, manager, rep, account, outcome]
+
+metrics:
+  closing_mrr:
+    label: MRR
+    description: Monthly recurring revenue live on the last day of the period. Usage billing is excluded.
+    kind: simple
+    dataset: mrr
+    expression: sum(mrr)
+    time: end
+    unit: usd
+    synonyms: [monthly recurring revenue, recurring revenue, closing mrr, mrr, revenue]
+  arr:
+    label: ARR
+    description: Closing MRR times twelve.
+    kind: simple
+    dataset: mrr
+    expression: sum(mrr) * 12
+    time: end
+    unit: usd
+    synonyms: [annual recurring revenue, annualized revenue, annualised revenue, arr]
+  active_customers:
+    label: Active customers
+    description: Accounts with any MRR on the last day of the period.
+    kind: simple
+    dataset: mrr
+    expression: count(distinct account_id)
+    time: end
+    unit: count
+    synonyms: [active customers, active accounts, number of customers, number of accounts, customer count, how many customers, how many accounts]
+  mrr_per_customer:
+    label: MRR per customer
+    description: Closing MRR divided by active customers.
+    kind: ratio
+    numerator: [closing_mrr]
+    denominator: [active_customers]
+    unit: usd
+    synonyms: [mrr per customer, revenue per customer, average revenue per account, average mrr, arpa]
+  opening_mrr:
+    label: Opening MRR
+    description: MRR on the last day before the period starts.
+    kind: simple
+    dataset: movements
+    expression: sum(opening_mrr)
+    time: start
+    unit: usd
+    synonyms: [opening mrr, starting mrr]
+  new_mrr:
+    label: New
+    description: MRR from accounts paying for the first time.
+    kind: simple
+    dataset: movements
+    expression: coalesce(sum(mrr_change) filter (where movement_type = 'New'), 0)
+    time: sum
+    unit: usd
+    synonyms: [new mrr, new business, new revenue, new customer mrr]
+  expansion_mrr:
+    label: Expansion
+    description: Added MRR from accounts that were already paying.
+    kind: simple
+    dataset: movements
+    expression: coalesce(sum(mrr_change) filter (where movement_type = 'Expansion'), 0)
+    time: sum
+    unit: usd
+    synonyms: [expansion mrr, expansion revenue, expansion, upsell]
+  reactivation_mrr:
+    label: Reactivation
+    description: MRR from accounts that had stopped paying and came back.
+    kind: simple
+    dataset: movements
+    expression: coalesce(sum(mrr_change) filter (where movement_type = 'Reactivation'), 0)
+    time: sum
+    unit: usd
+    synonyms: [reactivation mrr, reactivation, reactivated mrr, won back, win backs]
+  contraction_mrr:
+    label: Contraction
+    description: MRR lost from accounts that shrank but still pay. Shown as a negative.
+    kind: simple
+    dataset: movements
+    expression: coalesce(sum(mrr_change) filter (where movement_type = 'Contraction'), 0)
+    time: sum
+    unit: usd
+    synonyms: [contraction mrr, contraction, downgrades, downsell]
+  churn_mrr:
+    label: Churn
+    description: MRR lost from accounts that stopped paying. Shown as a negative.
+    kind: simple
+    dataset: movements
+    expression: coalesce(sum(mrr_change) filter (where movement_type = 'Churn'), 0)
+    time: sum
+    unit: usd
+    synonyms: [churned mrr, churned revenue, lost revenue, churn mrr, churn]
+  net_change_mrr:
+    label: Net change in MRR
+    description: All movements added together.
+    kind: simple
+    dataset: movements
+    expression: sum(mrr_change)
+    time: sum
+    unit: usd
+    synonyms: [net new mrr, net change in mrr, net change, mrr growth]
+  tie_out_gap:
+    label: Unexplained
+    description: Opening MRR plus the five movements minus closing MRR. Anything but zero is an unexplained change.
+    kind: combination
+    add: [opening_mrr, new_mrr, expansion_mrr, reactivation_mrr, contraction_mrr, churn_mrr]
+    subtract: [closing_mrr]
+    unit: usd
+  churned_customers:
+    label: Churned customers
+    description: Accounts whose MRR went to zero in the period.
+    kind: simple
+    dataset: movements
+    expression: count(*) filter (where movement_type = 'Churn')
+    time: sum
+    unit: count
+    synonyms: [churned customers, churned accounts, customers churned, accounts churned, lost customers, customers did we lose, accounts did we lose]
+  new_customers:
+    label: New customers
+    description: Accounts paying for the first time in the period.
+    kind: simple
+    dataset: movements
+    expression: count(*) filter (where movement_type = 'New')
+    time: sum
+    unit: count
+    synonyms: [new customers, new accounts, new logos]
+  net_revenue_retention:
+    label: Net revenue retention
+    description: What accounts paying twelve months ago pay now, divided by what they paid then.
+    kind: simple
+    dataset: retention
+    expression: sum(mrr_now) / nullif(sum(mrr_a_year_ago), 0)
+    time: end
+    unit: percent
+    synonyms: [net revenue retention, net retention, nrr]
+  gross_revenue_retention:
+    label: Gross revenue retention
+    description: As net revenue retention, but growth within an account is not counted.
+    kind: simple
+    dataset: retention
+    expression: sum(mrr_kept) / nullif(sum(mrr_a_year_ago), 0)
+    time: end
+    unit: percent
+    synonyms: [gross revenue retention, gross retention, grr, retention rate, retention]
+  sold_mrr:
+    label: Sold MRR
+    description: New, expansion and reactivation MRR. This is what targets are measured on.
+    kind: combination
+    add: [new_mrr, expansion_mrr, reactivation_mrr]
+    unit: usd
+    synonyms: [sold mrr, mrr sold, bookings, sales]
+  target_mrr:
+    label: Target
+    description: Sold-MRR target for the period.
+    kind: simple
+    dataset: targets
+    expression: sum(sold_mrr_target)
+    time: sum
+    unit: usd
+    synonyms: [sales target, target, targets, quota]
+  attainment:
+    label: Attainment
+    description: Sold MRR divided by target for the same months.
+    kind: ratio
+    numerator: [sold_mrr]
+    denominator: [target_mrr]
+    unit: percent
+    synonyms: [target attainment, quota attainment, attainment, percent of target, against target]
+  usage_revenue:
+    label: Usage revenue
+    description: Billed text-message receipts. Not recurring, so never part of MRR.
+    kind: simple
+    dataset: usage
+    expression: sum(usage_amount)
+    time: sum
+    unit: usd
+    synonyms: [usage revenue, usage billing, usage, text receipts]
+  renewals_due_mrr:
+    label: MRR up for renewal
+    description: Current MRR of live contracts whose term ends in the period.
+    kind: simple
+    dataset: renewals
+    expression: coalesce(sum(mrr) filter (where outcome = 'Upcoming'), 0)
+    time: sum
+    unit: usd
+    looks_ahead: true
+    synonyms: [mrr up for renewal, mrr due for renewal, renewals due, renewal mrr, upcoming renewals, up for renewal, renewals]
+  renewals_due_count:
+    label: Contracts up for renewal
+    description: Live contracts whose term ends in the period.
+    kind: simple
+    dataset: renewals
+    expression: count(*) filter (where outcome = 'Upcoming')
+    time: sum
+    unit: count
+    looks_ahead: true
+    synonyms: [contracts up for renewal, contracts due, how many contracts, how many renewals, number of renewals]
+  renewal_rate:
+    label: Renewal rate
+    description: >-
+      MRR of contracts that renewed, divided by MRR of all contracts whose term ended in the period.
+      A contract cancelled early counts as lost in the month its term would have ended.
+    kind: simple
+    dataset: renewals
+    expression: >-
+      sum(mrr) filter (where outcome = 'Renewed')
+      / nullif(sum(mrr) filter (where outcome in ('Renewed', 'Lost')), 0)
+    time: sum
+    unit: percent
+    synonyms: [renewal rate, renewed]

@@ -1,0 +1,19 @@
+name: northwind_kitchens
+version: "1.0.0"
+config-version: 2
+profile: northwind_kitchens
+model-paths: ["models"]
+test-paths: ["tests"]
+flags:
+  send_anonymous_usage_stats: false
+vars:
+  as_of: "2025-12-31"
+  first_month: "2023-01-01"
+models:
+  northwind_kitchens:
+    staging:
+      +materialized: view
+    core:
+      +materialized: table
+    marts:
+      +materialized: table

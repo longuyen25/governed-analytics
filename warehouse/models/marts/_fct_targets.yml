@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: fct_targets
+    description: Monthly sold-MRR target per rep.
+    columns:
+      - name: rep_id
+        description: Row permissions filter on this. A missing owner would hide or expose rows.
+        data_tests: [not_null]
+      - name: manager_id
+        data_tests: [not_null]
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [month, rep_id]}
+      - always_true:
+          name: targets_are_positive
+          arguments:
+            rule: "sold_mrr_target > 0"

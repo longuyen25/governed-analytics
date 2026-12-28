@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: clean_lines
+    description: Valid lines only, bundles split into products. Grain is line and product.
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [line_id, product_name]}
+      - always_true:
+          name: clean_lines_have_dates_in_order
+          arguments: {rule: "effective_start_date <= effective_end_date"}
+      - always_true:
+          name: clean_lines_only_amendments_can_be_negative
+          arguments: {rule: "monthly_amount > 0 or line_type = 'amendment'"}

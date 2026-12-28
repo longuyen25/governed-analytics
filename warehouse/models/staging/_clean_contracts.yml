@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: clean_contracts
+    description: One row per contract with its effective end after cancellations and overlapping renewals.
+    columns:
+      - name: contract_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('dim_account')", field: account_id}
+    data_tests:
+      - always_true:
+          name: contracts_never_run_past_their_term_or_the_next_contract
+          arguments:
+            rule: "effective_end_date <= term_end_date and (next_start_date is null or effective_end_date < next_start_date)"

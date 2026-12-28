@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: fct_retention
+    description: Accounts paying a year ago and what they pay now.
+    columns:
+      - name: rep_id
+        description: Row permissions filter on this. A missing owner would hide or expose rows.
+        data_tests: [not_null]
+      - name: manager_id
+        data_tests: [not_null]
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [month, account_id]}
+      - always_true:
+          name: retention_keeps_no_more_than_it_had
+          arguments:
+            rule: "mrr_kept <= mrr_a_year_ago and mrr_kept <= mrr_now and mrr_a_year_ago > 0"

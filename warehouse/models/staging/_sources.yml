@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: raw
+    description: CSV files written by generator/generate.py. Everything is read as text and typed in staging.
+    config:
+      meta:
+        external_location: "read_csv('../data/raw/{name}.csv', all_varchar = true, header = true)"
+    tables:
+      - name: managers
+      - name: reps
+      - name: executives
+      - name: products
+      - name: bundle_components
+      - name: accounts
+      - name: contracts
+      - name: cancellations
+      - name: usage_billing
+      - name: targets
+      - name: contract_lines

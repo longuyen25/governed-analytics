@@ -1,0 +1,29 @@
+version: 2
+models:
+  - name: fct_mrr_movements
+    description: One row per account and month explaining the change in MRR.
+    columns:
+      - name: rep_id
+        description: Row permissions filter on this. A missing owner would hide or expose rows.
+        data_tests: [not_null]
+      - name: manager_id
+        data_tests: [not_null]
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [month, account_id]}
+      - always_true:
+          name: movements_open_plus_change_equals_close
+          arguments:
+            rule: "opening_mrr + mrr_change = closing_mrr"
+      - always_true:
+          name: movements_have_the_right_sign_and_type
+          arguments:
+            rule: >
+              case movement_type
+              when 'New' then opening_mrr = 0 and mrr_change > 0
+              when 'Reactivation' then opening_mrr = 0 and mrr_change > 0
+              when 'Expansion' then opening_mrr > 0 and mrr_change > 0
+              when 'Contraction' then closing_mrr > 0 and mrr_change < 0
+              when 'Churn' then closing_mrr = 0 and mrr_change < 0
+              when 'No change' then mrr_change = 0
+              else false end

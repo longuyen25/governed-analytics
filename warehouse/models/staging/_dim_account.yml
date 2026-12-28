@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: dim_account
+    description: One row per account with its current owner.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: account_name
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Single cafe, Small group, Large group]}

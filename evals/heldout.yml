@@ -1,0 +1,17 @@
+# 14 questions written by a separate reviewer after the offline planner's rules were frozen.
+# Do not change the planner to suit a question here. Once that happens the question is no longer unseen:
+# that is true of 14, which exposed a general flaw that was then fixed.
+- {id: 1, group: lookup, user: X1, question: "What's our current ARR?", answer: {metric: arr, start: 2025-12, end: 2025-12}}
+- {id: 2, group: lookup, user: X1, question: "How much new business did we win in October 2025?", answer: {metric: new_mrr, start: 2025-10, end: 2025-10}}
+- {id: 3, group: breakdown, user: X1, question: "Which region has the most MRR?", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, dimensions: [region], sort: highest, limit: 1}}
+- {id: 4, group: breakdown, user: X1, question: "MRR by segment at the end of June 2025", answer: {metric: closing_mrr, start: 2025-06, end: 2025-06, dimensions: [segment]}}
+- {id: 5, group: explain, user: X1, question: "Why did MRR change in September 2025?", explain: {start: 2025-09, end: 2025-09}}
+- {id: 6, group: lookup, user: X1, question: "How many customers churned in 2025?", answer: {metric: churned_customers, start: 2025-01, end: 2025-12}}
+- {id: 7, group: breakdown, user: X1, question: "Give me the bottom 3 reps by MRR", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, dimensions: [rep], sort: lowest, limit: 3}}
+- {id: 8, group: lookup, user: X1, question: "What was MRR in February 2023?", answer: {metric: closing_mrr, start: 2023-02, end: 2023-02}}
+- {id: 9, group: refuse, user: X1, question: "What's our gross margin?", refuse: true}
+- {id: 10, group: refuse, user: X1, question: "How many employees do we have?", refuse: true}
+- {id: 11, group: refuse, user: X1, question: "What will MRR be next year?", refuse: true}
+- {id: 12, group: breakdown, user: X1, question: "Expansion by month for 2025", answer: {metric: expansion_mrr, start: 2025-01, end: 2025-12, dimensions: [month]}}
+- {id: 13, group: lookup, user: X1, question: "Are we on track to hit our target this quarter?", answer: {metric: attainment, start: 2025-10, end: 2025-12}}
+- {id: 14, group: breakdown, user: X1, question: "Which customers did we lose in Q2 2025?", answer: {metric: churned_customers, start: 2025-04, end: 2025-06, dimensions: [account], nonzero: true}}

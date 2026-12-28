@@ -1,0 +1,17 @@
+version: 2
+models:
+  - name: fct_mrr
+    description: Month-end recurring revenue by account and product.
+    columns:
+      - name: rep_id
+        description: Row permissions filter on this. A missing owner would hide or expose rows.
+        data_tests: [not_null]
+      - name: manager_id
+        data_tests: [not_null]
+    data_tests:
+      - unique_grain:
+          arguments: {columns: [month, account_id, product_name]}
+      - always_true:
+          name: fct_mrr_is_positive
+          arguments:
+            rule: "mrr > 0"
