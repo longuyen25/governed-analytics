@@ -52,18 +52,23 @@ Needs Python 3.10 to 3.13. It installs, generates the data, builds and tests the
 - **Permissions.** Every metric is run as every rep. Forged sessions, injected filters and self-assigned roles are tried over the API.
 - **Made-up numbers.** Invented figures, including spelled-out ones, must be blocked.
 
-**Assistant scores, offline rule-based planner:**
+**Assistant scores.** Two planners answer the same questions behind the same permissions and number checker.
 
-| Question set | First run | Now |
-|---|---|---|
-| Main: 42 questions, same author as the rules, written before the planner | 36 | **37** ([failures](evals/scorecards/offline.md)) |
-| Held out: 14 questions, by a separate reviewer after the rules were frozen | **10** ([failures](evals/scorecards/offline_heldout_first_run.md)) | 11 |
+| Question set | Keyword rules, first run | Keyword rules, now | **Claude Opus 5.6** |
+|---|---|---|---|
+| Held out: 14 questions, by a separate reviewer after the rules were frozen | 10 | 11 | **13** |
+| Main: 42 questions, written before the planners | 36 | 37 | **39** |
+| Another person's data leaked | 0 | 0 | **0** |
+| Median time per question | | about 10 ms | about 9 s |
+| Cost per question | | $0 | about $0.03 |
 
-The held-out 10 of 14 is the fairer guide to new wording. Three misses were refusals of fair questions. The fourth was worse: "Which customers did we lose in Q2 2025?" got a count, a true number for a different question. "Which" and "who" questions now return a list or a refusal. That question passes, but it is no longer unseen. The other three were left alone.
+**What the rules get wrong:** they refuse fair questions in unfamiliar wording. One early miss was worse: "Which customers did we lose in Q2 2025?" got a count, a true number for a different question. "Which" and "who" questions now return a list or a refusal, for both planners, so that one is no longer unseen.
 
-In the main set, all five misses are refusals of fair questions, and all 14 questions it should refuse were refused. Neither set leaked data. Answers take about 10 ms and cost $0.
+**What Claude gets wrong:** four misses, none an invented number. Asked for the top region, it named the right one but listed all three. It added an empty $0 row to a breakdown. It read "last quarter" as the latest quarter in the data, where the answer key means the one before. And it searched for "Bram" without the surname and found nobody. I left the grader strict and the scores as they fell.
 
-**Claude has not been scored**, only tested against a stand-in client. To score it at your own cost: `ANTHROPIC_API_KEY=... .venv/bin/python -m evals.run --planner claude` (add `--set heldout` for the second set).
+One run each, on small invented question sets, so treat a point or two as noise. Claude was reached through Claude Code with the app's own instructions and checks. The direct API path has only been tested against a stand-in. Full results: [rules](evals/scorecards/offline.md), [rules, held out](evals/scorecards/offline_heldout.md), [Claude](evals/scorecards/claude.md), [Claude, held out](evals/scorecards/claude_heldout.md).
+
+To score it yourself: `.venv/bin/python -m evals.run --planner claude`, with `ANTHROPIC_API_KEY` set, or add `--via claude-code` to use a signed-in Claude Code. Add `--set heldout` for the second set.
 
 ## Security design
 
@@ -83,4 +88,4 @@ I set the design, the metric definitions, the permission model and the tests tha
 
 ## What I would do next
 
-Score Claude and compare cost per correct answer. Check that each figure is attached to the right label. Add real sign-on and an audit log.
+Repeat the Claude runs to see how much scores vary, and try a cheaper model. Check that each figure is attached to the right label. Add real sign-on and an audit log.

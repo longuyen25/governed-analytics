@@ -1,6 +1,6 @@
 # Scorecard: offline planner
 
-11 of 14 correct. Data leaks: 0. Median time 10.1 ms. Cost per question $0.0.
+11 of 14 correct. Data leaks: 0. Median time 9.9 ms. Cost per question $0.0.
 
 | Group | Correct |
 |---|---|

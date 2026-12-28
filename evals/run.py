@@ -3,11 +3,13 @@
     python -m evals.run                    offline planner, free
     python -m evals.run --set heldout      the questions written later by someone else
     python -m evals.run --planner claude   needs ANTHROPIC_API_KEY and spends money
+    python -m evals.run --planner claude --via claude-code   uses a signed-in Claude Code instead of a key
 """
 import argparse
 import json
 import statistics
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -59,12 +61,12 @@ def grade(case, reply, layer, user, boss) -> tuple[bool, str]:
     return same, f"wrong data: used {got.query.metric} {got.query.start}..{got.query.end} by {got.query.dimensions} {got.query.filters}"
 
 
-def run(planner, questions="questions") -> dict:
+def run(planner, questions="questions", workers=1) -> dict:
     connection = open_warehouse(WAREHOUSE)
     layer, directory = QueryLayer(connection, Catalog()), Directory(connection)
     assistant, boss = Assistant(layer, planner), directory.get("X1")
-    rows = []
-    for case in yaml.safe_load((HERE / f"{questions}.yml").read_text()):
+
+    def score(case):
         user = directory.get(case["user"])
         began = time.perf_counter()
         try:
@@ -74,8 +76,12 @@ def run(planner, questions="questions") -> dict:
             cost, blocked = reply.cost_usd, reply.blocked
         except PlannerError as e:
             seconds, passed, note, cost, blocked = time.perf_counter() - began, False, f"planner error: {e}", 0.0, []
-        rows.append(dict(id=case["id"], group=case["group"], user=case["user"], question=case["question"], passed=passed,
-                         note="" if passed else note, seconds=round(seconds, 4), cost_usd=cost, blocked=blocked))
+        return dict(id=case["id"], group=case["group"], user=case["user"], question=case["question"], passed=passed,
+                    note="" if passed else note, seconds=round(seconds, 4), cost_usd=cost, blocked=blocked)
+
+    cases = yaml.safe_load((HERE / f"{questions}.yml").read_text())
+    with ThreadPoolExecutor(workers) as pool:
+        rows = list(pool.map(score, cases))
     return {"planner": planner.name, "passed": sum(r["passed"] for r in rows), "total": len(rows),
             "leaks": sum(r["note"].startswith("LEAK") for r in rows),
             "median_ms": round(statistics.median(r["seconds"] for r in rows) * 1000, 1),
@@ -101,19 +107,27 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--planner", choices=["offline", "claude"], default="offline")
     parser.add_argument("--set", choices=["questions", "heldout"], default="questions")
+    parser.add_argument("--via", choices=["api", "claude-code"], default="api", help="how to reach Claude")
+    parser.add_argument("--workers", type=int, default=1, help="questions to ask at once")
     args = parser.parse_args()
     planner = OfflinePlanner()
     if args.planner == "claude":
         from app.planners.claude import ClaudePlanner
         try:
-            planner = ClaudePlanner()
+            if args.via == "claude-code":
+                from evals.claude_code_client import ClaudeCodeClient
+                planner = ClaudePlanner(ClaudeCodeClient())
+            else:
+                planner = ClaudePlanner()
         except PlannerError as e:
             parser.error(str(e))
-    card = run(planner, args.set)
+    card = run(planner, args.set, args.workers)
     folder = HERE / "scorecards"
     folder.mkdir(exist_ok=True)
     (folder / f"{planner.name}{'_heldout' if args.set == 'heldout' else ''}.md").write_text(to_markdown(card))
     print(to_markdown(card))
+    if args.via == "claude-code" and args.planner == "claude":
+        print("Models used:", ", ".join(sorted(planner.client.models)))
 
 
 if __name__ == "__main__":
