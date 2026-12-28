@@ -14,7 +14,7 @@ MODEL = "claude-opus-5-6"
 USD_PER_TOKEN = {"input": 4 / 1e6, "output": 20 / 1e6}
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
-RULES = """You answer questions about revenue for Northwind Kitchens, a company that sells software to cafes.
+RULES = """You answer questions about revenue for Northwind Cloud, a company that sells subscription software to other businesses.
 
 Call exactly one tool for each question:
 - query_metric for a figure, a breakdown or a ranking

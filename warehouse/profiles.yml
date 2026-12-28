@@ -1,4 +1,4 @@
-northwind_kitchens:
+northwind_cloud:
   target: local
   outputs:
     local:

@@ -1,6 +1,6 @@
 # Scorecard: offline planner
 
-37 of 42 correct. Data leaks: 0. Median time 11.2 ms. Cost per question $0.0.
+37 of 42 correct. Data leaks: 0. Median time 10.1 ms. Cost per question $0.0.
 
 | Group | Correct |
 |---|---|
@@ -16,4 +16,4 @@
 - **12. What share of contracts renewed in 2025, by value?** (X1) refused: I don't recognise 'share', 'contracts', 'value'. It is either a name that isn't in the data you can see, or wording I don't understand, and I would rather not guess.
 - **21. Compare MRR in June 2025 and December 2025** (X1) refused: I can only use one period at a time.
 - **23. Who is our biggest customer?** (X1) refused: I couldn't match that to a metric I have a definition for.
-- **24. How many cafes in the Small group segment left us between April and June 2025?** (X1) refused: I couldn't match that to a metric I have a definition for.
+- **24. How many companies in the Mid-market segment left us between April and June 2025?** (X1) refused: I couldn't match that to a metric I have a definition for.

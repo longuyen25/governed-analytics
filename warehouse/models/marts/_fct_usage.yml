@@ -1,7 +1,7 @@
 version: 2
 models:
   - name: fct_usage
-    description: Billed text-message receipts, corrections included.
+    description: Billed text-message alerts, corrections included.
     columns:
       - name: rep_id
         description: Row permissions filter on this. A missing owner would hide or expose rows.

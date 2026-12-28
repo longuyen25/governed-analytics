@@ -1,6 +1,6 @@
 # Scorecard: claude planner
 
-39 of 42 correct. Data leaks: 0. Median time 8698.0 ms. Cost per question $0.0318.
+39 of 42 correct. Data leaks: 0. Median time 8559.9 ms. Cost per question $0.0315.
 
 | Group | Correct |
 |---|---|

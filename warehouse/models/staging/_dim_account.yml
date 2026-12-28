@@ -10,4 +10,4 @@ models:
       - name: segment
         data_tests:
           - accepted_values:
-              arguments: {values: [Single cafe, Small group, Large group]}
+              arguments: {values: [Small business, Mid-market, Enterprise]}

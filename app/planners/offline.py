@@ -10,7 +10,7 @@ from app.formatting import MONTHS
 from app.planners.base import Plan, View
 
 NOUNS = {
-    "rep": "reps?|sellers?", "manager": "managers?", "account": "accounts?|customers?|cafes?",
+    "rep": "reps?|sellers?", "manager": "managers?", "account": "accounts?|customers?|companies",
     "product": "products?", "region": "regions?", "segment": "segments?", "churn_reason": "recorded reasons?|reasons?",
     "month": "months?|monthly|trend|over time",
 }

@@ -1,4 +1,4 @@
--- Billed text-message receipts, including negative corrections. Never part of MRR.
+-- Billed text-message alerts, including negative corrections. Never part of MRR.
 select
     cast(u.usage_month as date) as month,
     u.usage_id,

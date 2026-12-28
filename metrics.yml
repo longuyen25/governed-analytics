@@ -218,13 +218,13 @@ metrics:
     synonyms: [target attainment, quota attainment, attainment, percent of target, against target]
   usage_revenue:
     label: Usage revenue
-    description: Billed text-message receipts. Not recurring, so never part of MRR.
+    description: Billed text-message alerts. Not recurring, so never part of MRR.
     kind: simple
     dataset: usage
     expression: sum(usage_amount)
     time: sum
     unit: usd
-    synonyms: [usage revenue, usage billing, usage, text receipts]
+    synonyms: [usage revenue, usage billing, usage, text alerts]
   renewals_due_mrr:
     label: MRR up for renewal
     description: Current MRR of live contracts whose term ends in the period.

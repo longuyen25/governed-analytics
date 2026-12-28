@@ -1,7 +1,7 @@
-name: northwind_kitchens
+name: northwind_cloud
 version: "1.0.0"
 config-version: 2
-profile: northwind_kitchens
+profile: northwind_cloud
 model-paths: ["models"]
 test-paths: ["tests"]
 flags:
@@ -10,7 +10,7 @@ vars:
   as_of: "2025-12-31"
   first_month: "2023-01-01"
 models:
-  northwind_kitchens:
+  northwind_cloud:
     staging:
       +materialized: view
     core:

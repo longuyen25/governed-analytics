@@ -1,4 +1,4 @@
-"""Synthetic data for Northwind Kitchens, a made-up company selling software to cafes.
+"""Synthetic data for Northwind Cloud, a made-up subscription software company.
 
 Two steps, kept apart on purpose:
   1. simulate() builds clean contract lines and works out the true monthly revenue
@@ -28,22 +28,22 @@ REPS = [
 ]
 EXECUTIVE = ("X1", "Rosalind Achterberg")
 
-# Monthly list price per site, in cents.
-PRICES = {"COUNTER": 8900, "BREWSTOCK": 6400, "SHIFTBOARD": 4700, "PUNCHCARD": 3500, "OPENKIT": 18900}
+# Monthly list price per workspace, in cents.
+PRICES = {"AUTOMATION": 8900, "ANALYTICS": 6400, "SECURITY": 4700, "INTEGRATIONS": 3500, "SUITE": 18900}
 PRODUCTS = [
-    ("COUNTER", "Counter", "single"), ("BREWSTOCK", "Brewstock", "single"),
-    ("SHIFTBOARD", "Shiftboard", "single"), ("PUNCHCARD", "Punchcard", "single"),
-    ("OPENKIT", "Open Kit", "bundle"),
+    ("AUTOMATION", "Automation", "single"), ("ANALYTICS", "Analytics", "single"),
+    ("SECURITY", "Security", "single"), ("INTEGRATIONS", "Integrations", "single"),
+    ("SUITE", "Full Suite", "bundle"),
 ]
-BUNDLE = [("OPENKIT", "COUNTER", 40), ("OPENKIT", "BREWSTOCK", 28), ("OPENKIT", "SHIFTBOARD", 19), ("OPENKIT", "PUNCHCARD", 13)]
-SINGLES = ["COUNTER", "BREWSTOCK", "SHIFTBOARD", "PUNCHCARD"]
-SEGMENTS = {"Single cafe": (1, 2), "Small group": (3, 9), "Large group": (12, 45)}
+BUNDLE = [("SUITE", "AUTOMATION", 40), ("SUITE", "ANALYTICS", 28), ("SUITE", "SECURITY", 19), ("SUITE", "INTEGRATIONS", 13)]
+SINGLES = ["AUTOMATION", "ANALYTICS", "SECURITY", "INTEGRATIONS"]
+SEGMENTS = {"Small business": (1, 2), "Mid-market": (3, 9), "Enterprise": (12, 45)}
 REASONS = ["Closed the business", "Price", "Moved to another product", None, None]
 
-FIRST = ("Amber Blue Copper Dapper Early Fern Golden Hazel Iron Juniper Kindred Little Maple Nimble Olive "
-         "Paper Quiet Rusty Silver Tidy Velvet Willow").split()
-SECOND = "Bean Cup Kettle Lantern Mill Otter Pour Roast Saucer Spoon Sparrow Whisk".split()
-SUFFIX = ["Cafe", "Coffee", "Bakery", "Espresso Bar", "Tea Room"]
+FIRST = ("Alder Bracken Cinder Dune Ember Fern Gale Harbor Heron Juniper Kestrel Larch "
+         "Marl Nettle Otter Pebble Rowan Sorrel Thistle Umber Vesper Wren").split()
+SECOND = "brook crest dale field gate line mere point ridge stead wick wood".split()
+SUFFIX = ["Health", "Logistics", "Bank", "Insurance", "Robotics"]
 
 
 def add_months(d: date, n: int) -> date:
@@ -64,7 +64,7 @@ def all_months():
 
 def simulate(rng: random.Random):
     accounts, contracts, lines, cancellations = [], [], [], []
-    names = [f"{a} {b} {rng.choice(SUFFIX)}" for a in FIRST for b in SECOND]
+    names = [f"{a}{b} {rng.choice(SUFFIX)}" for a in FIRST for b in SECOND]
     rng.shuffle(names)
 
     def add_line(contract, product, qty, cents, start, kind):
@@ -79,10 +79,10 @@ def simulate(rng: random.Random):
         account = dict(account_id=f"A{i + 1:04d}", account_name=names[i], segment=segment, rep_id=rep[0], created_on=start)
         accounts.append(account)
 
-        # products held by the account: code -> [sites, price in cents]
-        sites = rng.randint(*SEGMENTS[segment])
-        chosen = ["OPENKIT"] if rng.random() < 0.3 else rng.sample(SINGLES, rng.randint(1, 3))
-        held = {p: [sites, round(PRICES[p] * rng.uniform(0.82, 1.0))] for p in chosen}
+        # products held by the account: code -> [workspaces, price in cents]
+        workspaces = rng.randint(*SEGMENTS[segment])
+        chosen = ["SUITE"] if rng.random() < 0.3 else rng.sample(SINGLES, rng.randint(1, 3))
+        held = {p: [workspaces, round(PRICES[p] * rng.uniform(0.82, 1.0))] for p in chosen}
 
         while start <= AS_OF:
             term = rng.choices([12, 24, 6], [75, 15, 10])[0]
@@ -95,17 +95,17 @@ def simulate(rng: random.Random):
 
             span = (end - start).days
             changes = rng.choices([0, 1, 2], [55, 33, 12])[0]
-            # In date order, so sites are never removed before they were added.
+            # In date order, so workspaces are never removed before they were added.
             for on in sorted(start + timedelta(days=rng.randint(20, span - 20)) for _ in range(changes)):
                 if on > AS_OF:
                     continue
-                singles_missing = [p for p in SINGLES if p not in held and "OPENKIT" not in held]
+                singles_missing = [p for p in SINGLES if p not in held and "SUITE" not in held]
                 roll = rng.random()
                 if roll < 0.35 and singles_missing:  # add a product
                     p = rng.choice(singles_missing)
                     held[p] = [max(q for q, _ in held.values()), round(PRICES[p] * rng.uniform(0.85, 1.0))]
                     add_line(contract, p, *held[p], on, "amendment")
-                else:  # change the number of sites
+                else:  # change the number of workspaces
                     p = rng.choice(list(held))
                     qty, cents = held[p]
                     if roll < 0.75 or qty < 3:
@@ -193,8 +193,8 @@ def add_mess(rng, lines):
 
 
 def make_usage(rng, accounts, mrr):
-    """Text-message receipts billed per message. Usage is not recurring revenue."""
-    rows, sites = [], {"Single cafe": 400, "Small group": 2200, "Large group": 9000}
+    """Text-message alerts billed per message. Usage is not recurring revenue."""
+    rows, volume = [], {"Small business": 400, "Mid-market": 2200, "Enterprise": 9000}
     for a in accounts:
         if rng.random() < 0.55:
             continue
@@ -202,7 +202,7 @@ def make_usage(rng, accounts, mrr):
             if mrr.get((a["account_id"], m), 0) <= 0:
                 continue
             row = dict(usage_id=f"U{len(rows) + 1:05d}", account_id=a["account_id"], usage_month=m,
-                       messages=int(sites[a["segment"]] * rng.uniform(0.6, 1.5)), price_per_message="0.02")
+                       messages=int(volume[a["segment"]] * rng.uniform(0.6, 1.5)), price_per_message="0.02")
             rows.append(row)
             if rng.random() < 0.02:  # billing correction
                 rows.append(dict(row, usage_id=f"U{len(rows) + 1:05d}", messages=-(row["messages"] // 4)))

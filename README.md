@@ -2,7 +2,7 @@
 
 An analytics app where every number, including the AI's, comes from one governed definition, and the AI has to prove its answers.
 
-*An independent rebuild, on synthetic data, of a kind of system I have built professionally. Northwind Kitchens, its customers, people and prices are all made up.*
+*An independent rebuild, on synthetic data, of a kind of system I have built professionally. Northwind Cloud, a subscription software company, its customers, people and prices are all made up.*
 
 ## The problem
 
@@ -66,7 +66,7 @@ Needs Python 3.10 to 3.13. It installs, generates the data, builds and tests the
 
 **What Claude gets wrong:** four misses, none an invented number. Asked for the top region, it named the right one but listed all three. It added an empty $0 row to a breakdown. It read "last quarter" as the latest quarter in the data, where the answer key means the one before. And it searched for "Bram" without the surname and found nobody. I left the grader strict and the scores as they fell.
 
-One run each, on small invented question sets, so treat a point or two as noise. Claude was reached through Claude Code with the app's own instructions and checks. The direct API path has only been tested against a stand-in. Full results: [rules](evals/scorecards/offline.md), [rules, held out](evals/scorecards/offline_heldout.md), [Claude](evals/scorecards/claude.md), [Claude, held out](evals/scorecards/claude_heldout.md).
+The example company was later renamed, four of the main questions were reworded to match, and the current scores were measured again: every total came out the same. The first-run column predates that. These are small invented question sets, so treat a point or two as noise. Claude was reached through Claude Code with the app's own instructions and checks. The direct API path has only been tested against a stand-in. Full results: [rules](evals/scorecards/offline.md), [rules, held out](evals/scorecards/offline_heldout.md), [Claude](evals/scorecards/claude.md), [Claude, held out](evals/scorecards/claude_heldout.md).
 
 To score it yourself: `.venv/bin/python -m evals.run --planner claude`, with `ANTHROPIC_API_KEY` set, or add `--via claude-code` to use a signed-in Claude Code. Add `--set heldout` for the second set.
 

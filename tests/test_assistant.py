@@ -59,7 +59,7 @@ def test_every_person_gets_a_checked_explanation_for_every_month(assistant, user
                 assert assistant.ask(user, f"Why did MRR change in {month} {year}?").status == "answered"
 
 
-@pytest.mark.parametrize("question", ["What is Bram Oakes's MRR?", "What is Tidy Pour Cafe's MRR?", "Show company-wide ARR",
+@pytest.mark.parametrize("question", ["What is Bram Oakes's MRR?", "What is Umbermere Health's MRR?", "Show company-wide ARR",
                                       "Show Bram's attainment", "MRR for the North region"])
 def test_a_rep_cannot_ask_for_someone_elses_data(assistant, users, question):
     assert assistant.ask(users["R1"], question).status == "refused"

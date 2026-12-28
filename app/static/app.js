@@ -197,7 +197,7 @@ async function show(build, pick) {
   try {
     const [title, control, body] = await build(pick);
     if (turn !== latest) return;
-    document.title = `${title} | Northwind Kitchens`;
+    document.title = `${title} | Northwind Cloud`;
     const picking = document.activeElement?.matches(".title select");
     main.replaceChildren(h("div", { class: "title" }, h("div", {}, h("h1", {}, title), h("p", { class: "soft" }, `Covers ${state.me.scope}`)), control), ...body);
     if (picking) main.querySelector(".title select").focus();
@@ -254,7 +254,7 @@ function assistant() {
 
 // --- shell ---
 async function signIn() {
-  document.title = "Sign in | Northwind Kitchens";
+  document.title = "Sign in | Northwind Cloud";
   const down = () => app.replaceChildren(h("p", { class: "signin", role: "alert" }, "The demo is not responding. Reload to try again."));
   let users;
   try { users = await api("demo-users"); } catch { return down(); }
@@ -264,7 +264,7 @@ async function signIn() {
   };
   const group = (role, title) => h("section", {}, h("h2", {}, title), h("div", { class: "people" },
     users.filter((u) => u.role === role).map((u) => h("button", { type: "button", onclick: () => pick(u) }, h("strong", {}, u.name), h("br"), h("span", { class: "soft small" }, `Sees ${role === "rep" ? "own accounts" : role === "manager" ? "own team" : u.scope}`)))));
-  app.replaceChildren(h("div", { class: "signin" }, h("div", {}, h("h1", {}, "Northwind Kitchens revenue"),
+  app.replaceChildren(h("div", { class: "signin" }, h("div", {}, h("h1", {}, "Northwind Cloud revenue"),
     h("p", { class: "soft" }, "A demo on made-up data. Choose who to sign in as. This stands in for company sign-on.")),
     group("executive", "Executive"), group("manager", "Managers"), group("rep", "Reps")));
 }
@@ -280,7 +280,7 @@ async function start() {
   }
   const link = ([path, [label]]) => h("a", { href: path, onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(path); } }, label);
   app.replaceChildren(
-    h("header", {}, h("div", { class: "bar" }, h("span", { class: "brand" }, "Northwind Kitchens"), h("nav", { "aria-label": "Pages" }, Object.entries(PAGES).map(link), h("a", { href: "#ask", class: "jump" }, "Ask")),
+    h("header", {}, h("div", { class: "bar" }, h("span", { class: "brand" }, "Northwind Cloud"), h("nav", { "aria-label": "Pages" }, Object.entries(PAGES).map(link), h("a", { href: "#ask", class: "jump" }, "Ask")),
       h("div", { class: "person" }, h("span", {}, state.me.name, h("span", { class: "soft" }, ` (${state.me.role})`)),
         h("button", { class: "plain", type: "button", onclick: async () => { await api("session", null, "DELETE"); state.me = null; signIn(); } }, "Switch person")))),
     h("div", { class: "layout" }, h("main", {}), assistant()));

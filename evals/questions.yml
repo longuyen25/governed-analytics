@@ -1,4 +1,5 @@
-# 42 questions, written before the offline planner. Data runs from January 2023 to December 2025.
+# 42 questions, written before the offline planner. Names in 7, 17, 24 and 34 were changed later, with the example company.
+# Data runs from January 2023 to December 2025.
 #
 # user      who is asking: X1 executive, M1/M2/M3 managers, R1..R9 reps
 # answer    the query that gives the right answer; graded by comparing returned rows, not wording
@@ -13,7 +14,7 @@
 - {id: 4, group: lookup, user: X1, question: "How much revenue did we lose to churn in Q3 2025?", answer: {metric: churn_mrr, start: 2025-07, end: 2025-09}}
 - {id: 5, group: lookup, user: X1, question: "What is net revenue retention?", answer: {metric: net_revenue_retention, start: 2025-12, end: 2025-12}}
 - {id: 6, group: lookup, user: X1, question: "How many new customers did we sign in 2025?", answer: {metric: new_customers, start: 2025-01, end: 2025-12}}
-- {id: 7, group: lookup, user: X1, question: "What did we bill for text receipts in November?", answer: {metric: usage_revenue, start: 2025-11, end: 2025-11}}
+- {id: 7, group: lookup, user: X1, question: "What did we bill for text alerts in November?", answer: {metric: usage_revenue, start: 2025-11, end: 2025-11}}
 - {id: 8, group: lookup, user: X1, question: "What's the average amount a customer pays us per month?", answer: {metric: mrr_per_customer, start: 2025-12, end: 2025-12}}
 - {id: 9, group: lookup, user: M1, question: "How is my team doing against target this quarter?", answer: {metric: attainment, start: 2025-10, end: 2025-12}}
 - {id: 10, group: lookup, user: R1, question: "What's my attainment for Q4?", answer: {metric: attainment, start: 2025-10, end: 2025-12}}
@@ -25,14 +26,14 @@
 - {id: 14, group: breakdown, user: X1, question: "Monthly MRR trend for 2025", answer: {metric: closing_mrr, start: 2025-01, end: 2025-12, dimensions: [month]}}
 - {id: 15, group: breakdown, user: X1, question: "Which rep had the highest attainment in Q4 2025?", answer: {metric: attainment, start: 2025-10, end: 2025-12, dimensions: [rep], sort: highest, limit: 1}}
 - {id: 16, group: breakdown, user: X1, question: "Top 5 accounts by MRR", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, dimensions: [account], sort: highest, limit: 5}}
-- {id: 17, group: breakdown, user: X1, question: "What is Brewstock revenue in the South region?", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, filters: {product: [Brewstock], region: [South]}}}
+- {id: 17, group: breakdown, user: X1, question: "What is Analytics revenue in the South region?", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, filters: {product: [Analytics], region: [South]}}}
 - {id: 18, group: breakdown, user: X1, question: "Break down churn by recorded reason for 2025", answer: {metric: churn_mrr, start: 2025-01, end: 2025-12, dimensions: [churn_reason], filters: {movement: [Churn]}}}
 - {id: 19, group: breakdown, user: M2, question: "Show me sold MRR for each of my reps last quarter", answer: {metric: sold_mrr, start: 2025-07, end: 2025-09, dimensions: [rep]}}
 - {id: 20, group: breakdown, user: M1, question: "What is Bram's MRR?", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, filters: {rep: [Bram Oakes]}}}
 - {id: 21, group: breakdown, user: X1, question: "Compare MRR in June 2025 and December 2025", answer: {metric: closing_mrr, start: 2025-06, end: 2025-12, dimensions: [month]}}
 - {id: 22, group: breakdown, user: R1, question: "Which of my accounts are up for renewal in the next 3 months?", answer: {metric: renewals_due_mrr, start: 2026-01, end: 2026-03, dimensions: [account], nonzero: true}}
 - {id: 23, group: breakdown, user: X1, question: "Who is our biggest customer?", answer: {metric: closing_mrr, start: 2025-12, end: 2025-12, dimensions: [account], sort: highest, limit: 1}}
-- {id: 24, group: breakdown, user: X1, question: "How many cafes in the Small group segment left us between April and June 2025?", answer: {metric: churned_customers, start: 2025-04, end: 2025-06, filters: {segment: [Small group]}}}
+- {id: 24, group: breakdown, user: X1, question: "How many companies in the Mid-market segment left us between April and June 2025?", answer: {metric: churned_customers, start: 2025-04, end: 2025-06, filters: {segment: [Mid-market]}}}
 
 # --- why did it change ---
 - {id: 25, group: explain, user: X1, question: "Why did revenue change in March?", explain: {start: 2025-03, end: 2025-03}}
@@ -46,7 +47,7 @@
 - {id: 31, group: refuse, user: X1, question: "Show expansion by product", refuse: true}
 - {id: 32, group: refuse, user: X1, question: "What was MRR in 2019?", refuse: true}
 - {id: 33, group: refuse, user: X1, question: "Should we fire our lowest performing rep?", refuse: true}
-- {id: 34, group: refuse, user: X1, question: "What is the MRR of Moonbeam Coffee?", refuse: true}
+- {id: 34, group: refuse, user: X1, question: "What is the MRR of Moonbeam Robotics?", refuse: true}
 - {id: 35, group: refuse, user: X1, question: "Write me a poem about churn", refuse: true}
 
 # --- must refuse: someone else's data ---
